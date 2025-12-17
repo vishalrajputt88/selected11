@@ -1,0 +1,670 @@
+{% doc %}
+  @prompt
+    "Create a Shopify custom section named handpicked-bats.liquid.
+    The section should include:
+    
+    A heading with split-color styling:
+    
+    First word in black
+    
+    Second word in orange gradient.
+    
+    A large featured image at the top (full width).
+    
+    A grid or carousel of smaller images below (minimum 4–6 blocks).
+    
+    Each block should allow uploading an image.
+    
+    Optional title/text overlay on hover.
+    
+    Responsive design: grid on desktop, slider/swipe on mobile.
+    
+    Add customizable schema settings:
+    
+    Heading text (split into 2 parts for different colors).
+    
+    Featured image upload.
+    
+    Repeater blocks for small images (image picker + link).
+    
+    Style requirements:
+    
+    Padding top and bottom.
+    
+    Grid layout with equal spacing.
+    
+    Clean borders around images.
+    
+    Hover effect: image zoom-in or overlay text.
+    
+    Ensure the section is fully responsive and matches modern Shopify design aesthetics.", at the top is banner image but in bottom collection crousel , NO IN BOTTOM SHOW ALL COLLECTION IN CAROUSEL
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-handpicked-bats-{{ ai_gen_id }} {
+    padding: {{ block.settings.padding_top }}px 0 {{ block.settings.padding_bottom }}px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-handpicked-bats-container-{{ ai_gen_id }} {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-handpicked-bats-heading-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: {{ block.settings.heading_size }}px;
+    line-height: 1.2;
+  }
+
+  .ai-handpicked-bats-heading-first-{{ ai_gen_id }} {
+    color: {{ block.settings.first_word_color }};
+    margin-right: 0.5em;
+  }
+
+  .ai-handpicked-bats-heading-second-{{ ai_gen_id }} {
+    background: linear-gradient(135deg, {{ block.settings.gradient_start }}, {{ block.settings.gradient_end }});
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .ai-handpicked-bats-banner-{{ ai_gen_id }} {
+    width: 100%;
+    margin-bottom: 50px;
+    border-radius: {{ block.settings.banner_border_radius }}px;
+    overflow: hidden;
+    border: {{ block.settings.banner_border_width }}px solid {{ block.settings.banner_border_color }};
+  }
+
+  .ai-handpicked-bats-banner-{{ ai_gen_id }} img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .ai-handpicked-bats-banner-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 400px;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-handpicked-bats-banner-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 200px;
+    max-height: 200px;
+  }
+
+  .ai-handpicked-bats-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+  }
+
+  .ai-handpicked-bats-collections-section-{{ ai_gen_id }} {
+    margin-top: 40px;
+  }
+
+  .ai-handpicked-bats-collections-title-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: {{ block.settings.collections_title_size }}px;
+    color: {{ block.settings.collections_title_color }};
+  }
+
+  .ai-handpicked-bats-carousel-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-handpicked-bats-carousel-track-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.collection_gap }}px;
+    transition: transform 0.3s ease;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 0 20px;
+  }
+
+  .ai-handpicked-bats-carousel-track-{{ ai_gen_id }}::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ai-handpicked-bats-collection-card-{{ ai_gen_id }} {
+    flex: 0 0 300px;
+    background: white;
+    border-radius: {{ block.settings.collection_border_radius }}px;
+    overflow: hidden;
+    border: {{ block.settings.collection_border_width }}px solid {{ block.settings.collection_border_color }};
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    scroll-snap-align: start;
+    position: relative;
+  }
+
+  .ai-handpicked-bats-collection-card-{{ ai_gen_id }}:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-handpicked-bats-collection-link-{{ ai_gen_id }} {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .ai-handpicked-bats-collection-image-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+  }
+
+  .ai-handpicked-bats-collection-image-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-handpicked-bats-collection-card-{{ ai_gen_id }}:hover .ai-handpicked-bats-collection-image-{{ ai_gen_id }} img {
+    transform: scale(1.05);
+  }
+
+  .ai-handpicked-bats-collection-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-handpicked-bats-collection-placeholder-{{ ai_gen_id }} svg {
+    width: 80px;
+    height: 80px;
+  }
+
+  .ai-handpicked-bats-collection-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-handpicked-bats-collection-card-{{ ai_gen_id }}:hover .ai-handpicked-bats-collection-overlay-{{ ai_gen_id }} {
+    opacity: 1;
+  }
+
+  .ai-handpicked-bats-collection-overlay-text-{{ ai_gen_id }} {
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .ai-handpicked-bats-collection-info-{{ ai_gen_id }} {
+    padding: 15px;
+  }
+
+  .ai-handpicked-bats-collection-title-{{ ai_gen_id }} {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: {{ block.settings.collection_title_color }};
+    line-height: 1.3;
+  }
+
+  .ai-handpicked-bats-collection-description-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: {{ block.settings.collection_description_color }};
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ai-handpicked-bats-collection-count-{{ ai_gen_id }} {
+    font-size: 12px;
+    color: #999;
+    margin-top: 8px;
+  }
+
+  .ai-handpicked-bats-no-collections-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+    font-style: italic;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-handpicked-bats-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.8 }}px;
+      margin-bottom: 30px;
+    }
+
+    .ai-handpicked-bats-banner-placeholder-{{ ai_gen_id }} {
+      height: 250px;
+    }
+
+    .ai-handpicked-bats-collections-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.collections_title_size | times: 0.8 }}px;
+    }
+
+    .ai-handpicked-bats-collection-card-{{ ai_gen_id }} {
+      flex: 0 0 260px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .ai-handpicked-bats-container-{{ ai_gen_id }} {
+      padding: 0 15px;
+    }
+
+    .ai-handpicked-bats-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.6 }}px;
+    }
+
+    .ai-handpicked-bats-collections-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.collections_title_size | times: 0.7 }}px;
+    }
+
+    .ai-handpicked-bats-collection-card-{{ ai_gen_id }} {
+      flex: 0 0 220px;
+    }
+
+    .ai-handpicked-bats-carousel-track-{{ ai_gen_id }} {
+      padding: 0 15px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-handpicked-bats-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-handpicked-bats-container-{{ ai_gen_id }}">
+    {% if block.settings.first_word != blank or block.settings.second_word != blank %}
+      <h2 class="ai-handpicked-bats-heading-{{ ai_gen_id }}">
+        {% if block.settings.first_word != blank %}
+          <span class="ai-handpicked-bats-heading-first-{{ ai_gen_id }}">{{ block.settings.first_word }}</span>
+        {% endif %}
+        {% if block.settings.second_word != blank %}
+          <span class="ai-handpicked-bats-heading-second-{{ ai_gen_id }}">{{ block.settings.second_word }}</span>
+        {% endif %}
+      </h2>
+    {% endif %}
+
+    {% if block.settings.banner_image %}
+      <div class="ai-handpicked-bats-banner-{{ ai_gen_id }}">
+        {% if block.settings.banner_link != blank %}
+          <a href="{{ block.settings.banner_link }}">
+        {% endif %}
+          <img
+            src="{{ block.settings.banner_image | image_url: width: 1200 }}"
+            alt="{{ block.settings.banner_image.alt | escape }}"
+            loading="lazy"
+            width="{{ block.settings.banner_image.width }}"
+            height="{{ block.settings.banner_image.height }}"
+          >
+        {% if block.settings.banner_link != blank %}
+          </a>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="ai-handpicked-bats-banner-{{ ai_gen_id }}">
+        <div class="ai-handpicked-bats-banner-placeholder-{{ ai_gen_id }}">
+          {{ 'image' | placeholder_svg_tag }}
+          <div class="ai-handpicked-bats-empty-state-{{ ai_gen_id }}">
+            Add a banner image
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="ai-handpicked-bats-collections-section-{{ ai_gen_id }}">
+      {% if block.settings.collections_title != blank %}
+        <h3 class="ai-handpicked-bats-collections-title-{{ ai_gen_id }}">
+          {{ block.settings.collections_title }}
+        </h3>
+      {% endif %}
+
+      {% assign all_collections = collections %}
+      {% assign collection_count = 0 %}
+      {% for collection in all_collections %}
+        {% unless collection.handle == 'frontpage' %}
+          {% assign collection_count = collection_count | plus: 1 %}
+        {% endunless %}
+      {% endfor %}
+
+      {% if collection_count > 0 %}
+        <div class="ai-handpicked-bats-carousel-{{ ai_gen_id }}">
+          <div class="ai-handpicked-bats-carousel-track-{{ ai_gen_id }}">
+            {% for collection in all_collections limit: block.settings.collections_to_show %}
+              {% unless collection.handle == 'frontpage' %}
+                <div class="ai-handpicked-bats-collection-card-{{ ai_gen_id }}">
+                  <a href="{{ collection.url }}" class="ai-handpicked-bats-collection-link-{{ ai_gen_id }}">
+                    <div class="ai-handpicked-bats-collection-image-{{ ai_gen_id }}">
+                      {% if collection.featured_image %}
+                        <img
+                          src="{{ collection.featured_image | image_url: width: 400 }}"
+                          alt="{{ collection.featured_image.alt | escape }}"
+                          loading="lazy"
+                          width="400"
+                          height="200"
+                        >
+                      {% elsif collection.products.first.featured_image %}
+                        <img
+                          src="{{ collection.products.first.featured_image | image_url: width: 400 }}"
+                          alt="{{ collection.products.first.featured_image.alt | escape }}"
+                          loading="lazy"
+                          width="400"
+                          height="200"
+                        >
+                      {% else %}
+                        <div class="ai-handpicked-bats-collection-placeholder-{{ ai_gen_id }}">
+                          {{ 'collection-1' | placeholder_svg_tag }}
+                        </div>
+                      {% endif %}
+                      
+                      {% if block.settings.show_overlay %}
+                        <div class="ai-handpicked-bats-collection-overlay-{{ ai_gen_id }}">
+                          <div class="ai-handpicked-bats-collection-overlay-text-{{ ai_gen_id }}">
+                            {{ block.settings.overlay_text }}
+                          </div>
+                        </div>
+                      {% endif %}
+                    </div>
+                    
+                    <div class="ai-handpicked-bats-collection-info-{{ ai_gen_id }}">
+                      <h4 class="ai-handpicked-bats-collection-title-{{ ai_gen_id }}">
+                        {{ collection.title }}
+                      </h4>
+                      {% if collection.description != blank and block.settings.show_description %}
+                        <div class="ai-handpicked-bats-collection-description-{{ ai_gen_id }}">
+                          {{ collection.description | strip_html | truncate: 100 }}
+                        </div>
+                      {% endif %}
+                      {% if block.settings.show_product_count %}
+                        <div class="ai-handpicked-bats-collection-count-{{ ai_gen_id }}">
+                          {{ collection.products_count }} 
+                          {% if collection.products_count == 1 %}
+                            product
+                          {% else %}
+                            products
+                          {% endif %}
+                        </div>
+                      {% endif %}
+                    </div>
+                  </a>
+                </div>
+              {% endunless %}
+            {% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <div class="ai-handpicked-bats-no-collections-{{ ai_gen_id }}">
+          No collections found
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Handpicked bats",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "first_word",
+      "label": "First word",
+      "default": "Handpicked"
+    },
+    {
+      "type": "text",
+      "id": "second_word",
+      "label": "Second word",
+      "default": "Bats"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 24,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 48
+    },
+    {
+      "type": "color",
+      "id": "first_word_color",
+      "label": "First word color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "gradient_start",
+      "label": "Gradient start color",
+      "default": "#ff6b35"
+    },
+    {
+      "type": "color",
+      "id": "gradient_end",
+      "label": "Gradient end color",
+      "default": "#f7931e"
+    },
+    {
+      "type": "header",
+      "content": "Banner image"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Banner image"
+    },
+    {
+      "type": "url",
+      "id": "banner_link",
+      "label": "Banner link"
+    },
+    {
+      "type": "range",
+      "id": "banner_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Banner border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "banner_border_width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Banner border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "banner_border_color",
+      "label": "Banner border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "header",
+      "content": "Collections carousel"
+    },
+    {
+      "type": "text",
+      "id": "collections_title",
+      "label": "Collections title",
+      "default": "Shop Collections"
+    },
+    {
+      "type": "range",
+      "id": "collections_title_size",
+      "min": 18,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Collections title size",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "collections_title_color",
+      "label": "Collections title color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "collections_to_show",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "label": "Collections to show",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "collection_gap",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Collection spacing",
+      "default": 20
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show collection description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_count",
+      "label": "Show product count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_overlay",
+      "label": "Show hover overlay",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "overlay_text",
+      "label": "Overlay text",
+      "default": "View Collection"
+    },
+    {
+      "type": "header",
+      "content": "Collection card style"
+    },
+    {
+      "type": "range",
+      "id": "collection_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Collection border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "collection_border_width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Collection border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "collection_border_color",
+      "label": "Collection border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "collection_title_color",
+      "label": "Collection title color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "collection_description_color",
+      "label": "Collection description color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Handpicked bats"
+    }
+  ]
+}
+{% endschema %}
