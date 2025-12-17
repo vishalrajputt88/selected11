@@ -1,0 +1,116 @@
+
+
+<section class="popular-categories">
+  <div class="container">
+    {% if section.settings.heading != blank %}
+      <h2 class="section-title">{{ section.settings.heading }}</h2>
+    {% endif %}
+
+    <div class="categories-grid">
+      {% for block in section.blocks %}
+        <div class="category-card">
+          {% if block.settings.link != blank %}
+            <a href="{{ block.settings.link }}">
+          {% endif %}
+
+          {% if block.settings.image != blank %}
+            <div class="category-image">
+              <img src="{{ block.settings.image | image_url: width: 600 }}" alt="{{ block.settings.title }}">
+            </div>
+          {% endif %}
+
+          {% if block.settings.title != blank %}
+            <p class="category-title">{{ block.settings.title }}</p>
+          {% endif %}
+
+          {% if block.settings.link != blank %}
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+.popular-categories {
+  padding: 50px 20px;
+}
+.popular-categories .section-title {
+  text-align: left;
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 30px;
+}
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.category-card {
+  text-align: left;
+}
+.category-card img {
+  width: 100%;
+  display: block;
+  max-width: 310px; }
+.category-title {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: underline;
+}
+@media(max-width: 768px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media(max-width: 480px) {
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Popular Categories",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Browse Popular Category"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Category Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Category Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Popular Categories",
+      "category": "Custom Sections"
+    }
+  ]
+}
+{% endschema %}

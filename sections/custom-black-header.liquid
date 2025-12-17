@@ -1,0 +1,168 @@
+{% comment %}
+  Custom Header Bar Section
+{% endcomment %}
+
+<div class="custom-header-bar">
+  <nav class="custom-header-nav" id="nav-menu">
+    <ul>
+      {% for link in section.settings.menu.links %}
+        <li>
+          <a href="{{ link.url }}" title="{{ link.title }}">{{ link.title }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+</div>
+
+<script>
+  function toggleMobileMenu() {
+    const navMenu = document.getElementById('nav-menu');
+    navMenu.classList.toggle('active');
+  }
+
+  // Auto-hide mobile menu on window resize
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 480) {
+      document.getElementById('nav-menu').classList.remove('active');
+    }
+  });
+
+  // Search functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.querySelector('.search-input');
+    if (searchInput) {
+      searchInput.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'scale(1.02)';
+      });
+      
+      searchInput.addEventListener('blur', function() {
+        this.parentElement.style.transform = 'scale(1)';
+      });
+    }
+  });
+</script>
+
+<style>
+.custom-header-bar {
+  background-color: #211F1F; /* black background */
+  padding: 16px 20px;
+}
+
+.custom-header-nav ul {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+{% comment %} .custom-header-nav li {
+  margin: 0 15px;
+} {% endcomment %}
+
+.custom-header-nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: uppercase;
+  transition: color 0.3s ease;
+}
+
+.custom-header-nav a:hover {
+  color: #0070ba; /* hover color */
+}
+
+@media (max-width: 767px) {
+
+    .custom-header-nav { display: none; }
+    .custom-header-nav.active { display: block; }
+
+
+     .custom-header-bar {
+    position: relative;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Mobile toggle button */
+  .mobile-menu-toggle {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #fff;
+    cursor: pointer;
+    z-index: 1001;
+  }
+
+  /* Hide nav by default */
+  .custom-header-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #211F1F;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    z-index: 1000;
+  }
+
+  /* Show when active */
+  .custom-header-nav.active {
+    display: block;
+  }
+
+  .custom-header-nav ul {
+    display: block;
+    padding: 0;
+    margin: 0;
+  }
+
+  .custom-header-nav li {
+    margin: 0;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .custom-header-nav a {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    text-transform: uppercase;
+    display: block;
+    width: 100%;
+  }
+
+  .custom-header-nav a:hover {
+    color: #0070ba;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Header Bar",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header Bar"
+    }
+  ]
+}
+{% endschema %}

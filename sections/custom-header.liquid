@@ -1,0 +1,618 @@
+{% comment %}
+  Custom Header Section for Shopify
+  File: sections/custom-header.liquid
+{% endcomment %}
+
+<style>
+    .search-input::placeholder {
+  color: #000 !important; /* Black placeholder */
+  opacity: 1;  /* Ensure full visibility */
+  font-size: 14px;
+}
+  .custom-header {
+    {% comment %} background: linear-gradient(135deg, {{ section.settings.header_bg_color_start }} 0%, {{ section.settings.header_bg_color_end }} 100%); {% endcomment %}
+    color: {{ section.settings.header_text_color }};
+    padding: 1rem 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-container {
+    max-width: {{ section.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 0rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  /* Logo and Text Section */
+  .logo-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    color: {{ section.settings.logo_text_color }};
+    padding: 0.75rem 0rem;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: {{ section.settings.logo_font_size }}px;
+    letter-spacing: -0.025em;
+    transition: transform 0.2s ease;
+    text-decoration: none;
+    display: block;
+  }
+
+  .logo:hover {
+    transform: translateY(-1px);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .brand-main {
+    font-size: {{ section.settings.brand_main_size }}px;
+    opacity: 0.9;
+  }
+
+  .brand-sub {
+    font-size: {{ section.settings.brand_sub_size }}px;
+  }
+
+  /* Navigation Menu */
+  .nav-menu {
+    display: flex;
+    gap: 2rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .nav-item {
+    position: relative;
+  }
+
+  .nav-link {
+    color: {{ section.settings.header_text_color }};
+    text-decoration: none;
+    font-weight: 500;
+    font-size: {{ section.settings.nav_font_size }}px;
+    padding: 0.5rem 0;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .nav-link:hover {
+    opacity: 0.8;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: {{ section.settings.header_text_color }};
+    transition: width 0.3s ease;
+  }
+
+  .nav-link:hover::after {
+    width: 100%;
+  }
+
+  /* Header Actions */
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .search-container {
+    position: relative;
+  }
+  
+
+  .search-input {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+    padding: 0.4rem 1rem 0.4rem 1.5rem;
+    color: {{ section.settings.header_text_color }};
+    width: 370px;
+    transition: all 0.3s ease;
+  }
+
+  .search-input:focus {
+    outline: none;
+    background: rgba(255,255,255,0.25);
+    border-color: #0070BA;
+  }
+
+  .search-input::placeholder {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+    pointer-events: none;
+    right: 16px;
+  }
+
+  .action-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: {{ section.settings.header_text_color }};
+    text-decoration: none;
+    font-size: {{ section.settings.action_font_size }}px;
+    font-weight: 500;
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .action-item:hover {
+    background: rgba(255,255,255,0.1);
+  }
+
+  .action-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cart-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: {{ section.settings.cart_badge_color }};
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+    {% if cart.item_count == 0 %}display: none;{% endif %}
+  }
+
+  .flag-section {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+
+  .flag-section:hover {
+    background: rgba(255,255,255,0.1);
+  }
+
+  .flag {
+    width: 24px;
+    height: 16px;
+    background: linear-gradient(to bottom, #ff0000 33%, white 33% 66%, #0000ff 66%);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  .flag-text {
+    font-size: {{ section.settings.flag_text_size }}px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  /* Mobile Menu */
+  .mobile-menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: {{ section.settings.header_text_color }};
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* Mobile Responsiveness */
+  @media (max-width: 1024px) {
+    .nav-menu {
+      gap: 1.5rem;
+    }
+    
+    .search-input {
+      width: 150px;
+    }
+    
+    .search-input:focus {
+      width: 180px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .header-container {
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .nav-menu {
+      order: 3;
+      width: 100%;
+      justify-content: center;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      gap: 1rem;
+    }
+    
+    .brand-text {
+      display: none;
+    }
+    
+    .search-input {
+      width: 120px;
+    }
+    
+    .action-item span {
+      display: none;
+    }
+
+    .mobile-menu-toggle {
+      display: block;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nav-menu {
+      display: none;
+    }
+    
+    .nav-menu.active {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+</style>
+
+<header class="custom-header" id="shopify-section-{{ section.id }}">
+  <div class="header-container">
+    
+    <!-- Logo and Text Section -->
+    <div class="logo-section">
+      <a href="{{ routes.root_url }}" class="logo">
+        {% if section.settings.logo_image != blank %}
+         <img 
+      src="{{ section.settings.logo_image | img_url: '300x' }}" 
+      alt="Store Logo" 
+      loading="lazy">
+        {% else %}
+          {{ shop.name }}
+        {% endif %}
+      </a>
+      {% if section.settings.show_brand_text %}
+        <div class="brand-text">
+          {% if section.settings.brand_main_text != blank %}
+            <div class="brand-main">{{ section.settings.brand_main_text }}</div>
+          {% endif %}
+          {% if section.settings.brand_sub_text != blank %}
+            <div class="brand-sub">{{ section.settings.brand_sub_text }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    
+
+    <!-- Navigation Menu -->
+    {% comment %} <nav class="nav-menu" id="nav-menu">
+      {% for link in section.settings.main_menu.links %}
+        <div class="nav-item">
+          <a href="{{ link.url }}" class="nav-link">{{ link.title }}</a>
+        </div>
+      {% endfor %}
+    </nav> {% endcomment %}
+
+      {% if section.settings.show_search %}
+        <!-- Search -->
+        <form action="{{ routes.search_url }}" method="get" class="search-container">
+          <input type="text" 
+                 name="q" 
+                 class="search-input" 
+                 placeholder="{{ section.settings.search_placeholder | default: 'Search...' }}"
+                 value="{{ search.terms | escape }}"
+                 autocomplete="off">
+          <svg class="search-icon" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
+          </svg>
+        </form>
+      {% endif %}
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      
+    
+
+      {% if section.settings.show_account %}
+        <!-- Login/Account -->
+        <a href="{{ routes.account_url }}" class="action-item">
+          <svg class="action-icon" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+          </svg>
+          <span>
+            {% if customer %}
+              {{ section.settings.account_text | default: 'ACCOUNT' }}
+            {% else %}
+              {{ section.settings.login_text | default: 'LOGIN' }}
+            {% endif %}
+          </span>
+        </a>
+      {% endif %}
+
+      {% if section.settings.show_cart %}
+        <!-- Cart -->
+        <a href="{{ routes.cart_url }}" class="action-item">
+          <svg class="action-icon" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"></path>
+          </svg>
+          <span>{{ section.settings.cart_text | default: 'CART' }}</span>
+          {% if cart.item_count > 0 %}
+            <div class="cart-count">{{ cart.item_count }}</div>
+          {% endif %}
+        </a>
+      {% endif %}
+
+      {% if section.settings.show_flag %}
+        <!-- Flag with Text -->
+        <div class="flag-section">
+        <div class="">
+  <img src="https://cdn.shopify.com/s/files/1/0971/9250/9808/files/image_36.png?v=1756374590" width="59" height="38">
+</div>
+          {% if section.settings.flag_text != blank %}
+            <div class="flag-text">{{ section.settings.flag_text | newline_to_br }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+      
+    </div>
+  </div>
+</header>
+
+
+
+{% schema %}
+{
+  "name": "Custom Header",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header Colors"
+    },
+    {
+      "type": "color",
+      "id": "header_bg_color_start",
+      "label": "Header Background Start Color",
+      "default": "transparent"
+    },
+    {
+      "type": "color",
+      "id": "header_bg_color_end",
+      "label": "Header Background End Color",
+      "default": "#3b82f6"
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "Header Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Logo Settings"
+    },
+   {
+  "type": "image_picker",
+  "id": "logo_image",
+  "label": "Logo Image"
+},
+  
+    {
+      "type": "color",
+      "id": "logo_text_color",
+      "label": "Logo Text Color",
+      "default": "#1e3a8a"
+    },
+    {
+      "type": "range",
+      "id": "logo_font_size",
+      "min": 16,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Logo Font Size",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Brand Text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brand_text",
+      "label": "Show Brand Text",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "brand_main_text",
+      "label": "Main Brand Text",
+      "default": "BUILT FOR GYMNASTS."
+    },
+    {
+      "type": "text",
+      "id": "brand_sub_text",
+      "label": "Sub Brand Text",
+      "default": "MADE IN THE USA"
+    },
+    {
+      "type": "range",
+      "id": "brand_main_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Main Brand Text Size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "brand_sub_size",
+      "min": 8,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Sub Brand Text Size",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "main_menu",
+      "label": "Main Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "nav_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Navigation Font Size",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Header Actions"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show Search",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search Placeholder Text",
+      "default": "Search Gibson"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show Account/Login",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "login_text",
+      "label": "Login Button Text",
+      "default": "LOGIN"
+    },
+    {
+      "type": "text",
+      "id": "account_text",
+      "label": "Account Button Text",
+      "default": "ACCOUNT"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show Cart",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cart_text",
+      "label": "Cart Button Text",
+      "default": "CART"
+    },
+    {
+      "type": "color",
+      "id": "cart_badge_color",
+      "label": "Cart Badge Color",
+      "default": "#ef4444"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_flag",
+      "label": "Show Flag Section",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "flag_text",
+      "label": "Flag Text",
+      "default": "Made In The USA For\nOver 50 Years"
+    },
+    {
+      "type": "range",
+      "id": "flag_text_size",
+      "min": 8,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Flag Text Size",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "action_font_size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Action Items Font Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1200,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "label": "Container Max Width",
+      "default": 1450
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Header"
+    }
+  ]
+}
+{% endschema %}

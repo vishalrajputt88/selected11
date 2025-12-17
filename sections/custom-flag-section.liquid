@@ -1,0 +1,75 @@
+
+{% comment %}
+  Custom Banner Section - Family Owned
+{% endcomment %}
+
+<section class="family-owned-banner">
+  <div class="family-owned-container">
+    <span class="family-owned-text">
+      {{ section.settings.banner_text }}
+    </span>
+    
+    {% if section.settings.usa_flag != blank %}
+      <img class="family-owned-flag" src="{{ section.settings.usa_flag | image_url: width: 40 }}" alt="USA Flag">
+    {% endif %}
+    
+    {% if section.settings.colorado_flag != blank %}
+      <img class="family-owned-flag" src="{{ section.settings.colorado_flag | image_url: width: 40 }}" alt="Colorado Flag">
+    {% endif %}
+  </div>
+</section>
+
+<style>
+.family-owned-banner {
+  width: 100%;
+  background: #fff;
+  text-align: center;
+  padding: 20px 0;
+  border-top: 1px solid #ccc;
+  border-bottom: 1px solid #ccc;
+}
+
+.family-owned-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Arial", sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+  color: #000;
+}
+
+.family-owned-flag {
+  width: 57px;
+  height: 30px;
+}
+</style>
+
+{% schema %}
+{
+  "name": "Family Owned Banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "banner_text",
+      "label": "Banner Text",
+      "default": "Family-Owned And Proudly Based In Colorado, USA"
+    },
+    {
+      "type": "image_picker",
+      "id": "usa_flag",
+      "label": "Upload USA Flag"
+    },
+    {
+      "type": "image_picker",
+      "id": "colorado_flag",
+      "label": "Upload Colorado Flag"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Family Owned Banner"
+    }
+  ]
+}
+{% endschema %}

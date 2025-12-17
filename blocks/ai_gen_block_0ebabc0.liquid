@@ -1,0 +1,399 @@
+
+{% assign cus_add_cart_btn = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-add-to-cart-{{ cus_add_cart_btn }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: {{ block.settings.padding_vertical }}px {{ block.settings.padding_horizontal }}px;
+    background-color: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    border: {{ block.settings.border_width }}px solid {{ block.settings.border_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    font-family: {{ block.settings.font_family.family }}, {{ block.settings.font_family.fallback_families }};
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    text-transform: {% if block.settings.text_transform == 'uppercase' %}uppercase{% else %}none{% endif %};
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 44px;
+    width: {% if block.settings.button_width == 'full' %}100%{% else %}auto{% endif %};
+    max-width: 100%;
+  }
+
+  .ai-add-to-cart-{{ cus_add_cart_btn }}:hover {
+    background-color: {{ block.settings.hover_background_color }};
+    color: {{ block.settings.hover_text_color }};
+    border-color: {{ block.settings.hover_border_color }};
+    transform: {% if block.settings.hover_effect == 'lift' %}translateY(-2px){% elsif block.settings.hover_effect == 'scale' %}scale(1.05){% else %}none{% endif %};
+  }
+
+  .ai-add-to-cart-{{ cus_add_cart_btn }}:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .ai-add-to-cart-{{ cus_add_cart_btn }}:disabled:hover {
+    background-color: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    border-color: {{ block.settings.border_color }};
+    transform: none;
+  }
+
+  .ai-add-to-cart-icon-{{ cus_add_cart_btn }} {
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    flex-shrink: 0;
+  }
+
+  .ai-add-to-cart-text-{{ cus_add_cart_btn }} {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-add-to-cart-{{ cus_add_cart_btn }} {
+      font-size: {{ block.settings.font_size | times: 0.9 }}px;
+      padding: {{ block.settings.padding_vertical | times: 0.8 }}px {{ block.settings.padding_horizontal | times: 0.8 }}px;
+    }
+  }
+{% endstyle %}
+
+<add-to-cart-button-{{ cus_add_cart_btn }} {{ block.shopify_attributes }}>
+  {% if product %}
+    {% form 'product', product %}
+      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      
+      <button
+        type="submit"
+        class="ai-add-to-cart-{{ cus_add_cart_btn }}"
+        {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
+      >
+        {% if block.settings.show_icon %}
+          <svg class="ai-add-to-cart-icon-{{ cus_add_cart_btn }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3h2l.4 2m0 0h13l-1.4 7H6.4m0 0L5 7H2m4.4 7v0a1 1 0 001 1h9a1 1 0 001-1v0M8 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+          </svg>
+        {% endif %}
+        
+        <span class="ai-add-to-cart-text-{{ cus_add_cart_btn }}">
+          {% if product.selected_or_first_available_variant.available %}
+            {{ block.settings.button_text }}
+          {% else %}
+            {{ block.settings.sold_out_text }}
+          {% endif %}
+        </span>
+      </button>
+    {% endform %}
+  {% else %}
+    <button
+      type="button"
+      class="ai-add-to-cart-{{ cus_add_cart_btn }}"
+      disabled
+    >
+      {% if block.settings.show_icon %}
+        <svg class="ai-add-to-cart-icon-{{ cus_add_cart_btn }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 3h2l.4 2m0 0h13l-1.4 7H6.4m0 0L5 7H2m4.4 7v0a1 1 0 001 1h9a1 1 0 001-1v0M8 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+        </svg>
+      {% endif %}
+      
+      <span class="ai-add-to-cart-text-{{ cus_add_cart_btn }}">
+        {{ block.settings.button_text }}
+      </span>
+    </button>
+  {% endif %}
+</add-to-cart-button-{{ cus_add_cart_btn }}>
+
+<script>
+  (function() {
+    class AddToCartButton{{ cus_add_cart_btn }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.form = this.querySelector('form');
+        this.button = this.querySelector('.ai-add-to-cart-{{ cus_add_cart_btn }}');
+        if (this.form) {
+          this.form.addEventListener('submit', this.handleSubmit.bind(this));
+        }
+      }
+
+      handleSubmit(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(this.form);
+        const button = this.button;
+        const originalText = button.querySelector('.ai-add-to-cart-text-{{ cus_add_cart_btn }}').textContent;
+        
+        button.disabled = true;
+        button.querySelector('.ai-add-to-cart-text-{{ cus_add_cart_btn }}').textContent = 'Adding...';
+        
+        fetch('/cart/add.js', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.status && data.status === 422) {
+            throw new Error(data.description || 'Unable to add item to cart');
+          }
+          
+          button.querySelector('.ai-add-to-cart-text-{{ cus_add_cart_btn }}').textContent = 'Added!';
+          
+          setTimeout(() => {
+            button.disabled = false;
+            button.querySelector('.ai-add-to-cart-text-{{ cus_add_cart_btn }}').textContent = originalText;
+          }, 2000);
+          document.dispatchEvent(new CustomEvent('cart:item-added', {
+            detail: { item: data }
+          }));
+        })
+        .catch(error => {
+          console.error('Error adding to cart:', error);
+          button.querySelector('.ai-add-to-cart-text-{{ cus_add_cart_btn }}').textContent = 'Error';
+          
+          setTimeout(() => {
+            button.disabled = false;
+            button.querySelector('.ai-add-to-cart-text-{{ cus_add_cart_btn }}').textContent = originalText;
+          }, 2000);
+        });
+      }
+    }
+
+    customElements.define('add-to-cart-button-{{ cus_add_cart_btn }}', AddToCartButton{{ cus_add_cart_btn }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Add to cart button",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Button text"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_text",
+      "label": "Sold out text",
+      "default": "Sold out"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show cart icon",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 12,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_family",
+      "label": "Font",
+      "default": "inter_n4"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text case",
+      "options": [
+        {
+          "value": "none",
+          "label": "Normal"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "hover_background_color",
+      "label": "Hover background color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hover_border_color",
+      "label": "Hover border color",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "Button style"
+    },
+    {
+      "type": "select",
+      "id": "button_width",
+      "label": "Button width",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "min": 16,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "hover_effect",
+      "label": "Hover effect",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "lift",
+          "label": "Lift"
+        },
+        {
+          "value": "scale",
+          "label": "Scale"
+        }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Add to cart button"
+    }
+  ]
+}
+{% endschema %}

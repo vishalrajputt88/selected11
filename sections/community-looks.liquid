@@ -1,0 +1,236 @@
+{% schema %}
+{
+  "name": "Community Looks",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Community Looks"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "SHARE HOW YOU WEAR YOUR #PELOTONAPPAREL"
+    },
+    {
+      "type": "url",
+      "id": "load_image_url",
+      "label": "Load Your Image Button Link"
+    },
+    {
+      "type": "url",
+      "id": "gallery_url",
+      "label": "Image Gallery Button Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "community_image",
+          "label": "Community Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Community Looks",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
+
+<section class="community-looks">
+  <div class="content-header">
+    <h2>{{ section.settings.heading }}</h2>
+    <p>{{ section.settings.subheading }}</p>
+
+    <div class="buttons">
+      {% if section.settings.load_image_url != blank %}
+        <a href="{{ section.settings.load_image_url }}" class="btn blue">Load Your Image</a>
+      {% endif %}
+      {% if section.settings.gallery_url != blank %}
+        <a href="{{ section.settings.gallery_url }}" class="btn black">Image Gallery</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="community-slider">
+    <button class="slider-btn prev">‹</button>
+    <div class="slider-window">
+      <div class="slider-track">
+        {% for block in section.blocks %}
+          {% if block.settings.community_image != blank %}
+            <div class="slide">
+              <img src="{{ block.settings.community_image | img_url: '600x600' }}" alt="Community Look">
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    <button class="slider-btn next">›</button>
+  </div>
+</section>
+
+<style>
+.community-looks {
+  width: 100%;
+  padding: 40px 20px;
+  text-align: center;
+}
+.community-looks h2 {
+  font-size: 28px;
+  font-weight: bold;
+}
+.community-looks p {
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.community-looks .buttons {
+  margin-bottom: 20px;
+}
+.community-looks .btn {
+  display: inline-block;
+  padding: 10px 20px;
+  margin: 0 5px;
+  border-radius: 0px;
+  text-decoration: none;
+  color: #fff;
+}
+.community-looks .btn.blue {
+  background: #0071bc;
+}
+.community-looks .btn.black {
+  background: #222;
+}
+
+.community-slider {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.slider-window {
+  overflow: hidden;
+  width: 100%;
+}
+.slider-track {
+  display: flex;
+  transition: transform 0.4s ease;
+}
+.slide {
+  flex: 0 0 25%; /* 4 per row on desktop */
+  padding: 0 10px;
+}
+.slide img {
+  width: 100%;
+  border-radius: 6px;
+}
+.slider-btn {
+  background: rgba(0,0,0,0.6);
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 8px 12px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+}
+.slider-btn.prev { left: 0; }
+.slider-btn.next { right: 0; }
+
+/* Mobile responsive */
+@media (max-width: 1024px) {
+  .slide { flex: 0 0 33.333%; } /* 3 per row tablet */
+}
+@media (max-width: 768px) {
+  .slide { flex: 0 0 50%; } /* 2 per row mobile */
+}
+@media (max-width: 480px) {
+  .slide { flex: 0 0 100%; } /* 1 per row small mobile */
+  .slider-btn { display: none; } /* hide arrows on mobile */
+}
+.content-header {
+    text-align: left;
+    padding-left: 8px;
+}
+.community-looks h2 {
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+section.community-looks .buttons {
+    text-align: center;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const track = document.querySelector(".community-slider .slider-track");
+  const slides = document.querySelectorAll(".community-slider .slide");
+  const prev = document.querySelector(".community-slider .prev");
+  const next = document.querySelector(".community-slider .next");
+
+  let index = 0;
+
+  function getVisibleSlides() {
+    if (window.innerWidth <= 480) return 1;
+    if (window.innerWidth <= 768) return 2;
+    if (window.innerWidth <= 1024) return 3;
+    return 4;
+  }
+
+  function updateSlider() {
+    const slideWidth = slides[0].offsetWidth + 20;
+    track.style.transform = `translateX(-${index * slideWidth}px)`;
+  }
+
+  next.addEventListener("click", () => {
+    const visible = getVisibleSlides();
+    if (index < slides.length - visible) {
+      index++;
+      updateSlider();
+    }
+  });
+
+  prev.addEventListener("click", () => {
+    if (index > 0) {
+      index--;
+      updateSlider();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    updateSlider();
+  });
+
+  /* Mobile swipe support */
+  let startX = 0;
+  let isDown = false;
+
+  track.addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+    isDown = true;
+  });
+  track.addEventListener("touchmove", e => {
+    if (!isDown) return;
+    let moveX = e.touches[0].clientX;
+    if (moveX - startX > 50) {
+      prev.click();
+      isDown = false;
+    } else if (startX - moveX > 50) {
+      next.click();
+      isDown = false;
+    }
+  });
+  track.addEventListener("touchend", () => { isDown = false; });
+});
+</script>
